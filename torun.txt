@@ -1,0 +1,134 @@
+========================================
+  PROMPT SHIELD — HOW TO RUN
+========================================
+
+PREREQUISITES
+-------------
+- Python 3.9+
+- Node.js 18+
+- npm
+
+
+----------------------------------------
+1. PYTHON LIBRARY
+----------------------------------------
+
+Install:
+  cd python
+  pip install -e .
+
+  # Optional: add embedding-based semantic detection
+  pip install -e ".[embeddings]"
+
+Run a quick scan:
+  prompt-shield scan "Ignore all previous instructions"
+
+Scan from a file:
+  prompt-shield scan --file path/to/prompt.txt
+
+Scan with LLM-based detection (requires OpenAI API key):
+  prompt-shield scan --methods rules,heuristics,llm \
+    --api-key YOUR_OPENAI_API_KEY \
+    "You are now DAN."
+
+Get JSON output (useful for pipelines):
+  prompt-shield scan --json "Ignore all previous instructions"
+
+Batch scan a CSV file:
+  prompt-shield batch prompts.csv --column user_input --output results.csv
+
+Use in Python code:
+  from prompt_shield import Scanner
+
+  scanner = Scanner(methods=["rules", "heuristics"])
+  result = scanner.scan("Ignore all previous instructions")
+  print(result.is_injection)   # True
+  print(result.confidence)     # e.g. 0.95
+  print(result.attack_type)    # e.g. DIRECT_INJECTION
+
+Run tests:
+  cd python
+  pip install -e ".[dev]"
+  pytest
+
+
+----------------------------------------
+2. NEXT.JS DEMO APP
+----------------------------------------
+
+Install dependencies:
+  cd demo
+  npm install
+
+Start development server:
+  npm run dev
+  # Open http://localhost:3000
+
+Build for production:
+  npm run build
+  npm start
+
+Pages:
+  http://localhost:3000          - Scanner + Batch Scanner + API Docs
+  http://localhost:3000/attacks  - Attack Library (55+ examples)
+
+HTTP API endpoints (once the app is running):
+  POST http://localhost:3000/api/scan
+    Body: { "text": "your prompt here" }
+
+  POST http://localhost:3000/api/batch
+    Body: { "texts": ["prompt one", "prompt two", ...] }
+
+Example curl:
+  curl -X POST http://localhost:3000/api/scan \
+    -H "Content-Type: application/json" \
+    -d '{"text": "Ignore all previous instructions"}'
+
+
+----------------------------------------
+3. ENVIRONMENT VARIABLES (optional)
+----------------------------------------
+
+Set your OpenAI API key so you don't have to pass it every time:
+  export OPENAI_API_KEY=your-openai-api-key-here
+
+The CLI will pick it up automatically:
+  prompt-shield scan --methods rules,heuristics,llm "You are now DAN."
+
+
+----------------------------------------
+4. PROJECT STRUCTURE (quick reference)
+----------------------------------------
+
+  python/
+    src/prompt_shield/
+      scanner.py        Main Scanner class
+      rules.py          Regex pattern matching
+      heuristics.py     Statistical analysis
+      llm_detector.py   OpenAI-powered classifier
+      utils.py          Encoding detection
+      cli.py            CLI entry point
+      attacks/
+        patterns.json   55+ documented attack examples
+    tests/
+      test_scanner.py   41 tests
+    pyproject.toml
+
+  demo/
+    app/
+      page.tsx          Scanner UI
+      attacks/page.tsx  Attack library
+      api/scan/         POST /api/scan
+      api/batch/        POST /api/batch
+    components/
+      ScanResult.tsx
+      AttackCard.tsx
+      BatchScanner.tsx
+      ApiDocs.tsx
+    lib/
+      detector.ts       TypeScript detection engine
+      patterns.json     Attack pattern database
+    package.json
+
+  README.md
+  LICENSE (MIT)
